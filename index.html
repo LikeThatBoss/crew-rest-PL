@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wypoczynek załogi</title>
+<meta name="description" content="Kalkulator wypoczynku załogi pokładowej. Działa bez internetu.">
+<meta name="theme-color" content="#06363d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wypoczynek">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04191d);--panel:light-dark(#edf3f1,#0c2b31);--ink:light-dark(#06292f,#eaf5f2);--muted:light-dark(#47656a,#9dbbbc);--accent:light-dark(#0a6670,#7fddd0);--line:light-dark(#cfdcd9,#1f444a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-look=light]{color-scheme:light!important}:root[data-look=dark]{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+header{background:#06363d;color:#fff}
+header>div,main{max-width:560px;margin:auto;padding:14px 16px 18px}
+.top,.b,.gap,.end,.set>div,.act{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top{flex-wrap:wrap;margin-bottom:10px}h1{font-size:22px;margin:0}
+.tz{display:flex;align-items:center;gap:8px;font-size:16px}
+select,input,button{font:inherit;color:inherit;border:0;min-height:44px}
+select{background:#06363d;color:#7fddd0;font-size:16px}
+:focus-visible{outline:3px solid #7fddd0;outline-offset:2px}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.times label{background:#ffffff1a;border-radius:16px;padding:12px;font-size:13px}
+.times input{display:block;width:100%;background:none;font-size:24px;font-weight:700;padding:0;color-scheme:dark;text-align:left}
+input::-webkit-calendar-picker-indicator{display:none}input::-webkit-date-and-time-value{text-align:left}
+header{padding-top:env(safe-area-inset-top)}main{padding-block:20px calc(32px + env(safe-area-inset-bottom))}
+#info{font-size:14px;color:var(--muted);text-align:center;margin:20px 0 0}
+#sum span,#sum small{color:var(--muted)}#sum strong{display:block;font-size:46px;line-height:1.1}#sum small{font-size:14px;display:block}
+#sum{margin-bottom:14px}
+.b{flex-wrap:wrap;border-radius:18px;padding:14px 16px;color:#06292f;margin-block:6px}
+.b b{font-size:17px}.b span{font-size:15px}.b strong{flex-basis:100%;font-size:34px;line-height:1.1}
+.firstGroup,.err{background:#ff9a84}.secondGroup{background:#7fddd0}.service{background:var(--panel);color:var(--ink)}.service strong{font-size:24px}
+.bar{flex-basis:100%;height:6px;border-radius:3px;background:#06292f33;overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
+.gap{padding:5px 16px;font-size:15px;color:var(--muted)}.gap span+span{flex:none}.gap.on{color:var(--ink);font-weight:700}
+.end{padding:8px 16px 0;font-weight:700}
+.err{color:#06292f;border-radius:18px;padding:16px}.err b{display:block;font-size:20px}
+.set{background:var(--panel);border-radius:18px;padding:0 16px;margin-block:24px}
+.set>div{padding-block:12px}.set>div+div{border-top:1px solid var(--line)}
+.set p{margin:0;font-size:15px;color:var(--muted)}.set output{font-size:20px;font-weight:700;color:var(--ink);display:block}
+.step{flex:none;display:flex;background:var(--bg);border-radius:12px}
+.step button{width:50px;background:none;font-size:24px;cursor:pointer}button:disabled{opacity:.3}
+.look{border:0;padding:0;margin:0 0 24px;display:flex;background:var(--panel);border-radius:14px;padding:4px}
+.look label{flex:1;position:relative;text-align:center;font-size:16px}.look input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.look span{display:block;padding:10px 4px;border-radius:11px;color:var(--muted)}.look :checked+span{background:var(--accent);color:var(--bg);font-weight:700}.look :focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.act button{flex:1;background:var(--panel);color:var(--accent);font-weight:700;border-radius:14px;cursor:pointer}
+</style></head><body>
+<header><div>
+<div class="top"><h1>Wypoczynek</h1><div class="tz"><b id="clock"></b><select id="zone" aria-label="Strefa czasowa"></select></div></div>
+<div class="times"><label>Początek wypoczynku<input type="time" id="start"></label><label>Lądowanie<input type="time" id="landing"></label></div>
+</div></header>
+<main><section id="plan"></section><section class="set" id="set"></section>
+<fieldset class="look" aria-label="Motyw"><label><input type="radio" name="look" id="look-auto" value="auto"><span>Auto</span></label><label><input type="radio" name="look" id="look-light" value="light"><span>Jasny</span></label><label><input type="radio" name="look" id="look-dark" value="dark"><span>Ciemny</span></label></fieldset>
+<div class="act"><button id="new">Nowy lot</button><button id="copy">Udostępnij plan</button></div><p id="info" role="status"></p></main>
+<script>
+{
+const $=i=>document.getElementById(i),M=6e4,H=36e5;
+const zones=[['Europe/Warsaw','Czas polski'],['UTC','UTC'],['America/New_York','Nowy Jork'],['America/Toronto','Toronto'],['America/Chicago','Chicago'],['America/Los_Angeles','Los Angeles'],['Europe/London','Londyn'],['Asia/Dubai','Dubaj'],['Asia/Kolkata','Delhi'],['Asia/Bangkok','Bangkok'],['Asia/Shanghai','Pekin'],['Asia/Seoul','Seul'],['Asia/Tokyo','Tokio']];
+const rows=[['gap','Przerwa między turami',0,60],['pre','Przerwa przed serwisem',0,60],['service','Serwis przed lądowaniem',30,240]];
+const names={firstGroup:'Tura 1',gap:'Przerwa',secondGroup:'Tura 2',pre:'Przerwa przed serwisem',service:'Serwis'};
+const fresh=()=>{const s=Math.ceil(Date.now()/(5*M))*5*M;return{start:s,landing:s+6*H}};
+let st={...fresh(),gap:10,pre:10,service:105,look:'auto',zone:'Europe/Warsaw'};
+const time=(t,sec)=>new Intl.DateTimeFormat('pl-PL',{timeZone:st.zone,hour:'2-digit',minute:'2-digit',...(sec&&{second:'2-digit'}),hourCycle:'h23'}).format(t);
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?` ${r} min`:''):r+' min'};
+// Pierwsza chwila po t, gdy zegar w wybranej strefie pokazuje hh:mm (także przez północ i zmianę czasu).
+const next=(hm,t)=>{let x=Math.floor(t/M)*M+M;for(let i=0;i<1500;i++,x+=M)if(time(x)===hm)return x;return t+24*H};
+// Serwis kończy się lądowaniem, więc pokazuje tylko początek.
+const span=s=>time(s.a)+(s.k==='service'?'':'–'+time(s.b));
+function plan(){
+  const free=Math.floor((st.landing-st.start)/M)-st.service-st.pre-st.gap;
+  if(free<2)return{missing:2-free};
+  const rest=Math.floor(free/2),spare=free%2;let c=st.start;
+  return{rest,spare,seg:[['firstGroup',rest],['gap',st.gap],['secondGroup',rest],['pre',st.pre+spare],['service',st.service]].filter(s=>s[1]>0).map(([k,m])=>({k,m,a:c,b:c+=m*M}))};
+}
+function draw(){
+  const now=Date.now(),p=plan();
+  $('copy').disabled=!p.seg;
+  $('plan').innerHTML=p.seg?`<div id="sum"><span>Wypoczynek na turę</span><strong>${dur(p.rest)}</strong>${p.spare?'<small>Nieparzysta minuta wydłuża przerwę przed serwisem.</small>':''}</div>`+p.seg.map(s=>{
+    const on=s.a<=now&&now<s.b,d=on?`trwa, jeszcze ${dur(Math.ceil((s.b-now)/M))}`:dur(s.m),t=span(s);
+    return s.k==='gap'||s.k==='pre'?`<div class="gap ${on?'on':''}"><span>${names[s.k]}, ${d}</span><span>${t}</span></div>`
+    :`<div class="b ${s.k}"><b>${names[s.k]}</b><span>${on?`<b>T${d.slice(1)}</b>`:d}</span><strong>${t}</strong>${on?`<div class="bar"><i style="width:${(now-s.a)/(s.b-s.a)*100}%"></i></div>`:''}</div>`}).join('')+`<div class="end"><span>Lądowanie</span><span>${time(st.landing)}</span></div>`
+  :`<div class="err"><b>Za mało czasu na wypoczynek</b>Brakuje co najmniej ${dur(p.missing)}. Skróć serwis lub przerwy albo popraw godziny.</div>`;
+}
+function sync(){
+  document.documentElement.dataset.look=st.look;$('look-'+st.look).checked=true;
+  $('zone').value=st.zone;
+  for(const f of['start','landing'])$(f).value=time(st[f]);
+  for(const[k,,lo,hi]of rows){$(k).textContent=dur(st[k]);$(k+'-minus').disabled=st[k]<=lo;$(k+'-plus').disabled=st[k]>=hi}
+  $('clock').textContent=time(Date.now(),1);draw();
+  try{localStorage.setItem('wypoczynek',JSON.stringify(st))}catch{}
+}
+function boot(d){
+  let s=d?.start?d:null;
+  if(!s)try{s=JSON.parse(localStorage.getItem('wypoczynek'))}catch{}
+  if(s)st={...st,...s};
+  if(!zones.some(z=>z[0]===st.zone))st.zone='Europe/Warsaw';
+  if(st.landing+2*H<Date.now())Object.assign(st,fresh());
+  sync();
+}
+$('zone').innerHTML=zones.map(([i,n])=>`<option value="${i}">${n}</option>`).join('');
+$('set').innerHTML=rows.map(([k,n])=>`<div><p>${n}<output id="${k}"></output></p><span class="step"><button id="${k}-minus" aria-label="${n}: mniej">−</button><button id="${k}-plus" aria-label="${n}: więcej">+</button></span></div>`).join('');
+for(const[k]of rows){$(k+'-minus').onclick=()=>{st[k]-=5;sync()};$(k+'-plus').onclick=()=>{st[k]+=5;sync()}}
+for(const l of['auto','light','dark'])$('look-'+l).onchange=()=>{st.look=l;sync()};
+$('zone').onchange=e=>{st.zone=e.target.value;sync()};
+$('start').onchange=e=>{if(e.target.value){const l=time(st.landing);st.start=next(e.target.value,Date.now()-8*H);st.landing=next(l,st.start)}sync()};
+$('landing').onchange=e=>{if(e.target.value)st.landing=next(e.target.value,st.start);sync()};
+$('new').onclick=()=>{Object.assign(st,fresh());sync()};
+$('copy').onclick=async()=>{
+  const p=plan(),z=zones.find(z=>z[0]===st.zone)[1];
+  const text=[`Wypoczynek załogi (${z})`,`Na turę: ${dur(p.rest)}`,...p.seg.map(s=>`${names[s.k]}: ${span(s)}`),`Lądowanie: ${time(st.landing)}`].join('\n');
+  if(navigator.share){try{await navigator.share({text})}catch{}return}
+  let ok=true;try{await navigator.clipboard.writeText(text)}catch{ok=false}
+  $('copy').textContent=ok?'Skopiowano':'Nie udało się skopiować';setTimeout(()=>$('copy').textContent='Udostępnij plan',2000);
+};
+boot();
+const installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const info=ready=>$('info').textContent=!ready?'Tryb offline nie jest jeszcze gotowy. Połącz się z internetem.':installed?'Gotowe do pracy bez internetu.':'Aby zainstalować: w Safari stuknij Udostępnij, potem „Do ekranu początkowego”. Następnie otwórz aplikację raz z ikony, mając internet.';
+info(false);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>info(true)).catch(()=>{});
+// Po powrocie do aplikacji po dłuższej przerwie stary lot zastępują nowe godziny.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.landing+2*H<Date.now()){Object.assign(st,fresh());sync()}});
+setInterval(()=>{$('clock').textContent=time(Date.now(),1);draw()},1000);
+}
+</script></body></html>
